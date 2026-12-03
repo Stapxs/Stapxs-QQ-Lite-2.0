@@ -581,8 +581,9 @@
      * 显示群收纳盒
      */
     function showGroupAssistCheck() {
-        if(!showGroupAssist.value && chatStore.chatInfo.show.id == 0 && backend.type != 'capacitor' ) {
-            // 如果没有打开聊天框，打开收纳盒中的第一个群；这么做主要是为了防止动画穿帮
+        const isNarrowLayout = window.matchMedia('(max-width: 500px)').matches
+        if (!isNarrowLayout && !showGroupAssist.value && chatStore.chatInfo.show.id == 0 && backend.type != 'capacitor') {
+            // 分栏布局下先打开收纳盒中的第一个群，避免切换动画穿帮
             const assistGroup = document.getElementById('group-assist-message-list-body')
             if(assistGroup && assistGroup.children.length > 0) {
                 (assistGroup.children[0] as HTMLDivElement).click()
