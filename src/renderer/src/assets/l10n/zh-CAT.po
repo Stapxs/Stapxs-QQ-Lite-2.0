@@ -248,8 +248,8 @@ msgstr "解析喵喵错误"
 msgid "应用显示完成，应用初始化完成！欢迎使用 {name}！"
 msgstr "应用显示完成，应用初始化完成！欢迎连接到喵星！"
 
-msgid "刷新联系人成功"
-msgstr "刷新喵朋友成功"
+msgid "刷新用户列表成功"
+msgstr "刷新猫猫列表成功"
 
 msgid "正在断开链接……"
 msgstr "正在断开和猫星链接……"
@@ -302,11 +302,8 @@ msgstr "鱼片缓存"
 msgid "账户"
 msgstr "喵号"
 
-msgid "联系人（{count}）"
-msgstr "喵朋友（{count}）"
-
-msgid "刷新联系人…"
-msgstr "刷新喵朋友…"
+msgid "用户列表（{count}）"
+msgstr "猫猫列表（{count}）"
 
 msgid "在 Github 上反馈问题"
 msgstr "在 Cathub 上反馈问题"

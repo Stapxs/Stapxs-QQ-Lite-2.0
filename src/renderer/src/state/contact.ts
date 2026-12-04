@@ -13,7 +13,8 @@ export const useContactStore = defineStore('contact', () => {
     const systemNoticesList = shallowRef<Record<string, any> | undefined>(undefined)
 
     function hasExpandedContacts(groups: readonly { class_id: string | number }[]) {
-        if (!groups.length || !expandedGroupIds.size) return false
+        if (!groups.length) return userList.value.length > 0
+        if (!expandedGroupIds.size) return false
 
         const visibleGroupIds = new Set(groups.map(group => String(group.class_id)))
         visibleGroupIds.add('-1')

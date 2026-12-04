@@ -1699,7 +1699,7 @@ function saveUser(msg: { [key: string]: any }, type: string) {
             parent: 'account',
             id: 'userList',
             action: 'label',
-            value: app.config.globalProperties.$t('联系人（{count}）', {
+            value: app.config.globalProperties.$t('用户列表（{count}）', {
                 count: contactStore.userList.length,
             }),
         })

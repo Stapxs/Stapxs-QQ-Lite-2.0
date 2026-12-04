@@ -595,10 +595,10 @@ export function createMenu() {
         menuTitles.account = $t('账户')
         menuTitles.login = $t('连接')
         menuTitles.logout = $t('登出')
-        menuTitles.userList = $t('联系人（{count}）', {
+        menuTitles.userList = $t('用户列表（{count}）', {
             count: contactStore.userList.length,
         })
-        menuTitles.flushUser = $t('刷新联系人…')
+        menuTitles.flushUser = $t('刷新列表…')
 
         menuTitles.help = $t('帮助')
         menuTitles.doc = $t('帮助文档')
@@ -628,7 +628,7 @@ export function createIpc() {
     // bot 功能
     backend.addListener(undefined, 'bot:flushUser', () => {
         reloadUsers()
-        popInfo.add(PopType.INFO, app.config.globalProperties.$t('刷新联系人成功'))
+        popInfo.add(PopType.INFO, app.config.globalProperties.$t('刷新用户列表成功'))
     })
     backend.addListener(undefined, 'bot:logout', () => {
         option.remove('auto_connect')
