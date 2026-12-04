@@ -1,5 +1,5 @@
 <!--
- * @FileDescription: 联系人列表页面
+ * @FileDescription: 联系人页面
  * @Author: Stapxs
  * @Date:
  *      2022/08/14
@@ -52,11 +52,11 @@
                         <template v-for="info in settingsStore.classes"
                             :key="'class-' + info.class_id">
                             <div :class=" 'list exp-body' +
-                                (classStatus[info.class_id] == true ? ' open' : '')">
+                                (contactStore.expandedGroupIds.has(String(info.class_id)) ? ' open' : '')">
                                 <header :title="info.class_name"
                                     :class="'exp-header' +
                                         (uiStore.openSideBar ? ' open' : '')"
-                                    @click="classClick(info.class_id)">
+                                    @click="toggleGroup(String(info.class_id))">
                                     <div />
                                     <span>{{ info.class_name }}</span>
                                     <a>{{
@@ -78,11 +78,11 @@
                                 </div>
                             </div>
                         </template>
-                        <div :class="'list exp-body' + (classStatus['-1'] == true ? ' open' : '')">
+                        <div :class="'list exp-body' + (contactStore.expandedGroupIds.has('-1') ? ' open' : '')">
                             <header :title="$t('群组')"
                                 :class="'exp-header' +
                                     (uiStore.openSideBar ? ' open' : '') "
-                                @click="classClick('-1')">
+                                @click="toggleGroup('-1')">
                                 <div />
                                 <span>{{ $t('群组') }}</span>
                                 <a>{{
@@ -175,7 +175,6 @@
 
     const isSearch = ref(false)
     const searchInfo = ref('')
-    const classStatus = ref<{ [key: string]: boolean }>({})
 
     onMounted(() => {
         // 判断 friend-small-search 是否 display none
@@ -214,11 +213,9 @@
         uiStore.openSideBar = !uiStore.openSideBar
     }
 
-    function classClick(id: string) {
-        if (classStatus.value[id]) {
-            classStatus.value[id] = !classStatus.value[id]
-        } else {
-            classStatus.value[id] = true
+    function toggleGroup(id: string) {
+        if (!contactStore.expandedGroupIds.delete(id)) {
+            contactStore.expandedGroupIds.add(id)
         }
     }
 
@@ -347,6 +344,9 @@
         }
     }
     @media (max-width: 500px) {
+        .exp-header:not(.open) {
+            display: flex;
+        }
         .exp-header > span {
             display: block !important;
         }
