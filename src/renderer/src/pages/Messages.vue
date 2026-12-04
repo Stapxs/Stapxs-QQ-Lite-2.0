@@ -260,10 +260,10 @@
      * 联系人点击事件
      * @param data 联系人对象
      */
-    function userClick(data: UserFriendElem & UserGroupElem) {
+    function userClick(data: UserFriendElem & UserGroupElem, options: { keepSideBarOpen?: boolean } = {}) {
         const id = data.user_id ? data.user_id : data.group_id
         if (!trRead.value && id != props.chat.show.id) {
-            if (uiStore.openSideBar) {
+            if (uiStore.openSideBar && !options.keepSideBarOpen) {
                 openLeftBar()
             }
             const back = {
@@ -587,12 +587,7 @@
         const firstGroup = contactStore.groupAssistList[0]
         if (!isNarrowLayout && !showGroupAssist.value && chatStore.chatInfo.show.id == 0 &&
             backend.type != 'capacitor' && firstGroup) {
-            // 分栏布局下先打开收纳盒中的第一个群，避免切换动画穿帮
-            userClick(firstGroup)
-            setTimeout(() => {
-                showGroupAssist.value = !showGroupAssist.value
-            }, 500)
-            return
+            userClick(firstGroup, { keepSideBarOpen: true })
         }
         showGroupAssist.value = !showGroupAssist.value
     }
