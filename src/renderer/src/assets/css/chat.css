@@ -1244,15 +1244,19 @@ input {
 }
 
 .face-pan {
+    --face-pan-height: 250px;
     background: var(--color-card-1);
     transform: translateY(-100%);
     position: absolute;
     margin-left: 20px;
-    height: 250px;
+    height: calc(var(--face-pan-height) + var(--face-pan-extra-height, 0px));
     width: 300px;
     padding: 0;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 .face-pan div.tab-body > div {
+    height: 100%;
     overflow: hidden !important;
 }
 .fase-pan-tab > li > svg {
@@ -1263,15 +1267,20 @@ input {
     width: 1.1rem;
 }
 
-.face-pan .tab-bar {
+.face-pan ul.tab-bar {
     --bc-tab-margin: 5px;
+    margin-top: 0;
     width: 100%;
 }
 .face-pan div.tab-main {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     margin-top: 30px !important;
 }
-.face-pan div.tab-main > div {
+.face-pan div.tab-main > div:first-child {
     background: transparent;
+    /* 将 BCUI 标签栏原有的负上边距计入网格行高 */
+    margin-top: -17px;
     min-height: 40px;
 }
 .face-pan div.tab-main > div:hover {
@@ -1300,7 +1309,7 @@ input {
 }
 
 .face-pan div.system-face-bar {
-    height: calc(300px - 145px);
+    height: 100%;
     overflow-y: scroll;
     width: 100%;
 }
@@ -2099,11 +2108,8 @@ div.tiny-session-body > div:nth-child(3) > div > svg {
     }
     /* 表情面板 */
     .face-pan {
+        --face-pan-height: 330px;
         width: calc(100% - 40px);
-        height: 330px;
-    }
-    .face-stickers {
-        height: calc(330px - 120px);
     }
     .base-face > div {
         height: 50px;
