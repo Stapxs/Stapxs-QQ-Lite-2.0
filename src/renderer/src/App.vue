@@ -230,7 +230,7 @@
             loginInfo.status &&
                 chatStore.chatInfo &&
                 chatStore.chatInfo.show.id != 0"
-            v-show="tags.showChat"
+            v-show="tags.showChat && (tags.page !== 'Friends' || !isNarrowLayout)"
             ref="chat" :mumber-info="chatStore.chatInfo.info.now_member_info == undefined ?
                 {} : chatStore.chatInfo.info.now_member_info"
             :merge-list="chatStore.mergeMessageList"
@@ -611,11 +611,23 @@ function changeTab(_: string, view: string, show: boolean) {
     ) {
         Umami.trackPageView('/' + view)
     }
+    if (view === 'Messages' && tags.page === 'Friends' && isNarrowLayout.value &&
+        chatStore.chatInfo.show.id !== 0) {
+        uiStore.openSideBar = false
+    }
     tags.showChat = show
     tags.page = view
     // 附加操作
     const optTab = document.getElementsByClassName('opt-main-tab')[0] as HTMLDivElement
     switch (view) {
+        case 'Friends': {
+            if (!isNarrowLayout.value && !uiStore.openSideBar &&
+                window.matchMedia('(max-width: 700px)').matches &&
+                !contactStore.hasExpandedContacts(settingsStore.classes)) {
+                uiStore.openSideBar = true
+            }
+            break
+        }
         case 'Options': {
             Connector.send('get_version_info', {}, 'getVersionInfo')
             if (optTab) {
