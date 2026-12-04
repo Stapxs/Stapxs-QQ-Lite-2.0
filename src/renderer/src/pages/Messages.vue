@@ -13,6 +13,7 @@
     <div class="friend-view">
         <div class="friend-list-container">
             <div id="message-list"
+                :inert="showGroupAssist"
                 :class="'friend-list' +
                     (uiStore.openSideBar ? ' open' : '') +
                     (showGroupAssist ? ' show' : '')">
@@ -93,6 +94,7 @@
                 </TransitionGroup>
             </div>
             <div id="group-assist-message-list"
+                :inert="!showGroupAssist"
                 :class="'friend-list group-assist-message-list' +
                     (uiStore.openSideBar ? ' open' : '') +
                     (showGroupAssist ? ' show' : '')">
@@ -582,20 +584,17 @@
      */
     function showGroupAssistCheck() {
         const isNarrowLayout = window.matchMedia('(max-width: 500px)').matches
-        if (!isNarrowLayout && !showGroupAssist.value && chatStore.chatInfo.show.id == 0 && backend.type != 'capacitor') {
+        const firstGroup = contactStore.groupAssistList[0]
+        if (!isNarrowLayout && !showGroupAssist.value && chatStore.chatInfo.show.id == 0 &&
+            backend.type != 'capacitor' && firstGroup) {
             // 分栏布局下先打开收纳盒中的第一个群，避免切换动画穿帮
-            const assistGroup = document.getElementById('group-assist-message-list-body')
-            if(assistGroup && assistGroup.children.length > 0) {
-                (assistGroup.children[0] as HTMLDivElement).click()
-                setTimeout(() => {
-                    showGroupAssist.value = !showGroupAssist.value
-                }, 500)
-            } else {
+            userClick(firstGroup)
+            setTimeout(() => {
                 showGroupAssist.value = !showGroupAssist.value
-            }
-        } else {
-            showGroupAssist.value = !showGroupAssist.value
+            }, 500)
+            return
         }
+        showGroupAssist.value = !showGroupAssist.value
     }
 
     function showMenuStart(
@@ -638,8 +637,17 @@
 
 <style>
     .friend-list-container {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr);
         overflow: hidden;
-        display: flex;
+    }
+
+    .friend-list-container > .friend-list {
+        grid-area: 1 / 1;
+    }
+
+    #message-list {
+        transition: width 0.3s, transform 0.3s;
     }
 
     .onmsg-enter-active,
@@ -661,9 +669,6 @@
     }
 
     @media (max-width: 700px) {
-        .friend-list-container {
-            overflow: unset;
-        }
         .menu {
             width: 140px !important;
         }
@@ -671,7 +676,7 @@
 
     @media (max-width: 500px) {
         .friend-list-container {
-            overflow: hidden;
+            width: 100%;
         }
     }
 </style>
