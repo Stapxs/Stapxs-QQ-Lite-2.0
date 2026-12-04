@@ -344,6 +344,15 @@
         }
     }
     @media (max-width: 500px) {
+        #friend-list > div:first-child > .base,
+        #friend-list > div:first-child > label {
+            display: flex;
+        }
+
+        #friend-small-search {
+            display: none !important;
+        }
+
         .exp-header:not(.open) {
             display: flex;
         }
