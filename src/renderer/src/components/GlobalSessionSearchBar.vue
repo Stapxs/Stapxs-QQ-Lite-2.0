@@ -204,9 +204,8 @@ function init() {
  * @param session 被选择的会话
  */
 function choiceSession(session: Session) {
-    uiStore.openSideBar = false
-
     changeSession(session)
+    nextTick(() => uiStore.collapseSideBarForChat())
     close()
 }
 
