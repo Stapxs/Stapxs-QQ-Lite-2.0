@@ -49,9 +49,9 @@
                     <span>{{ $t('信息') }}</span>
                 </li>
                 <li id="bar-friends" :class="tags.page == 'Friends' ? 'active' : ''"
-                    @click="changeTab('列表', 'Friends', true)">
+                    @click="changeTab('联系人', 'Friends', true)">
                     <font-awesome-icon :icon="['fas', 'user']" />
-                    <span>{{ $t('列表') }}</span>
+                    <span>{{ $t('联系人') }}</span>
                 </li>
                 <li v-if="useQzoneStore().qzoneFeedList.length > 0"
                     id="bar-qzone"

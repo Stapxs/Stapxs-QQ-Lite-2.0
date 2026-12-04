@@ -738,7 +738,7 @@ msgstr ""
 msgid "应用显示完成，应用初始化完成！欢迎使用 {name}！"
 msgstr ""
 
-msgid "刷新用户列表成功"
+msgid "刷新联系人成功"
 msgstr ""
 
 msgid "正在断开链接……"
@@ -948,10 +948,10 @@ msgstr ""
 msgid "连接"
 msgstr ""
 
-msgid "用户列表（{count}）"
+msgid "联系人（{count}）"
 msgstr ""
 
-msgid "刷新列表…"
+msgid "刷新联系人…"
 msgstr ""
 
 msgid "登出"
@@ -1006,9 +1006,6 @@ msgid "“{body}” 以及 {num} 条消息"
 msgstr ""
 
 msgid "信息"
-msgstr ""
-
-msgid "列表"
 msgstr ""
 
 msgid "群收纳盒"
