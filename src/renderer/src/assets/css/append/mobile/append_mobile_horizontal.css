@@ -182,16 +182,12 @@ html {
     margin: -50px 20px 20px auto;
 }
 .face-pan {
-    padding-bottom: 80px;
+    --face-pan-extra-height: 80px;
 }
 .face-pan div.title > span{
     font-size: 1rem;
 }
-.face-pan div.system-face-bar {
-    height: 315px;
-}
 .base-face, .face-stickers {
-    height: 290px;
     padding: 0;
 }
 .custom-face-bar .face {
