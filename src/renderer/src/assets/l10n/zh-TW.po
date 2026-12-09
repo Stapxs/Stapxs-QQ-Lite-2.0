@@ -738,7 +738,7 @@ msgstr "分析訊息時出錯"
 msgid "应用显示完成，应用初始化完成！欢迎使用 {name}！"
 msgstr "應用載入完成，應用初始化完成！歡迎使用 {name}！"
 
-msgid "刷新用户列表成功"
+msgid "刷新联系人成功"
 msgstr "已成功載入使用者清單"
 
 msgid "正在断开链接……"
@@ -948,10 +948,10 @@ msgstr "帳戶"
 msgid "连接"
 msgstr "連線"
 
-msgid "用户列表（{count}）"
+msgid "联系人（{count}）"
 msgstr "使用者清單（{count}）"
 
-msgid "刷新列表…"
+msgid "刷新联系人…"
 msgstr "重新整理清單⋯"
 
 msgid "登出"
@@ -1007,9 +1007,6 @@ msgstr "“{body}” 以及 {num} 條訊息"
 
 msgid "信息"
 msgstr "訊息"
-
-msgid "列表"
-msgstr "清單"
 
 msgid "群收纳盒"
 msgstr "群組收納盒"
