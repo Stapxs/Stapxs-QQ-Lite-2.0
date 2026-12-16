@@ -2515,6 +2515,7 @@ export function resetRimtime(resetAll = false) {
         const contactStore = useContactStore()
         contactStore.userList = reactive([])
         contactStore.showList = reactive([])
+        contactStore.expandedGroupIds.clear()
         contactStore.systemNoticesList = reactive([])
         contactStore.baseOnMsgList = reactive(new Map())
         contactStore.onMsgList = reactive([])
