@@ -750,16 +750,14 @@ textarea:focus {
 .friend-list.show > div {
     opacity: 0;
 }
-.group-assist-message-list {
-    transition: margin 0.3s, opacity 0.4s;
-    margin-right: -300px;
+.friend-list.group-assist-message-list {
+    transform: translateX(100%);
+    transition: width 0.3s, transform 0.3s, opacity 0.4s;
     opacity: 0;
     z-index: 1;
 }
 .group-assist-message-list.show {
-    margin-left: -300px;
-    margin-right: 0;
-    transform: unset;
+    transform: none;
     opacity: 1;
 }
 .group-assist-message-list.show > div {
@@ -1850,14 +1848,6 @@ textarea:focus {
         display: flex;
     }
 
-    .group-assist-message-list {
-        margin-right: -100%;
-    }
-    .group-assist-message-list.show {
-        margin-left: -50%;
-        margin-right: 0;
-    }
-
     .friend-body {
         background: transparent !important;
         justify-content: center;
@@ -1963,14 +1953,6 @@ textarea:focus {
     .friend-list-space {
         overflow: hidden;
         width: 0;
-    }
-
-    .group-assist-message-list {
-        margin-right: -100% !important;
-    }
-    .group-assist-message-list.show {
-        margin-left: -100% !important;
-        margin-right: 0;
     }
 
     .viewer-bar {

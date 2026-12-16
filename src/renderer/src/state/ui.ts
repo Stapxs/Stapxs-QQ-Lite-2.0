@@ -5,6 +5,7 @@ import { ref, markRaw, defineAsyncComponent } from 'vue'
 
 export const useUIStore = defineStore('ui', () => {
     const openSideBar = ref(true)
+    const sideBarCollapsePending = ref(false)
     const nowGetHistory = ref(false)
     const canLoadHistory = ref(true)
     const loadHistoryFail = ref(false)
@@ -40,10 +41,21 @@ export const useUIStore = defineStore('ui', () => {
         ),
     }
 
+    function collapseSideBarForChat() {
+        if (!openSideBar.value) return
+        if (window.innerWidth > 500 && window.innerWidth <= 700) {
+            sideBarCollapsePending.value = true
+        } else {
+            openSideBar.value = false
+        }
+    }
+
     const inch = getInch()
 
     return {
         openSideBar,
+        sideBarCollapsePending,
+        collapseSideBarForChat,
         nowGetHistory,
         canLoadHistory,
         loadHistoryFail,

@@ -314,7 +314,18 @@ import * as App from './function/utils/appUtil'
 import anime from 'animejs'
 import packageInfo from '../../../package.json'
 
-import { computed, watch, onMounted, onUnmounted, shallowReactive, shallowRef, provide, type VNode } from 'vue'
+import {
+    computed,
+    watch,
+    watchPostEffect,
+    onMounted,
+    onUnmounted,
+    shallowReactive,
+    shallowRef,
+    provide,
+    type ComponentPublicInstance,
+    type VNode,
+} from 'vue'
 import { Connector, login as loginInfo, loadConnectionHistory, loadConnectionFromHistory, deleteConnectionHistory, decodeStoredToken } from '@renderer/function/connect'
 import { Logger, popList, PopInfo, LogType } from '@renderer/function/base'
 import { setLoginWaveTimer } from '@renderer/function/msg'
@@ -376,6 +387,7 @@ const settingsStore = useSettingsStore()
 const authStore = useAuthStore()
 const contactStore = useContactStore()
 const chatStore = useChatStore()
+const chat = shallowRef<ComponentPublicInstance | null>(null)
 let musicSyncTimer = -1
 const tags = shallowReactive({
     page: 'Home',
@@ -407,6 +419,18 @@ const showFileManagerEntry = computed(() => {
         return hasActiveTransferTasks.value
     }
     return hasTransferTasks.value
+})
+
+watchPostEffect(() => {
+    if (!uiStore.sideBarCollapsePending) return
+    if (uiStore.openSideBar && loginInfo.status && tags.showChat && chatStore.chatInfo.show.id !== 0) {
+        const panel = chat.value?.$el
+        if (!(panel instanceof HTMLElement)) return
+        // 先计算聊天窗展开时的布局，让侧栏和聊天窗从同一帧开始过渡。
+        panel.getBoundingClientRect()
+    }
+    uiStore.sideBarCollapsePending = false
+    if (loginInfo.status) uiStore.openSideBar = false
 })
 
 //#region == 方法函数 ====================================================================
@@ -604,6 +628,9 @@ function deleteHistoryConnection(index: number, event?: Event) {
  * @param show 是否显示聊天面板
  */
 function changeTab(_: string, view: string, show: boolean) {
+    if (tags.page !== view) {
+        uiStore.sideBarCollapsePending = false
+    }
     // UM：发送页面路由分析
     if (
         !Option.get('close_ga') &&
