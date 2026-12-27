@@ -616,6 +616,20 @@
     transform: translate(-50%);
 }
 
+.msg-json.miniapp {
+    width: 35vw;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.msg-json.miniapp > img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin-left: 0;
+    transform: none;
+}
+
 .msg-json > div.bottom-bar {
     display: flex;
     flex-direction: row;
@@ -872,5 +886,9 @@ span.user-title.robot {
         cursor: pointer;
         width: min-content;
         min-width: 50vw;
+    }
+
+    .msg-json.miniapp {
+        width: 50vw;
     }
 }
