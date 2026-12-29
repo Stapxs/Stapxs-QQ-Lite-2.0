@@ -20,7 +20,10 @@ export function configFactory(outPath: string): UserConfigFnObject {
             vue(),
             vueDevTools(),
             ViteYaml(),
-            !isDesktop && VitePWA({ registerType: 'autoUpdate' }),
+            !isDesktop && VitePWA({
+                registerType: 'autoUpdate',
+                manifest: { name: 'Stapxs QQ Lite', short_name: 'Stapxs QQ Lite' }
+            }),
             visualizer() as PluginOption,
         ]
 
