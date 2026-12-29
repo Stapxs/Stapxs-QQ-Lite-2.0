@@ -1783,10 +1783,6 @@ textarea:focus {
         height: 60px;
         width: 100%;
     }
-    .group-assist-message-list:not(.open) > div:first-child > div.small {
-        flex-direction: column;
-        height: 120px;
-    }
     .friend-list > div:first-child > div.small > div.reload {
         display: none;
     }
@@ -1807,9 +1803,6 @@ textarea:focus {
         display: flex;
         height: 50px;
         width: 50px;
-    }
-    .group-assist-message-list:not(.open) > div:first-child > div.small > div {
-        margin: 0 0 10px 0 !important;
     }
     .friend-list > div:first-child > div.small > label {
         margin-right: 10px;
@@ -1901,6 +1894,17 @@ textarea:focus {
     }
 }
 
+/* 全宽列表侧滑返回时也会暂时移除 open，仅折叠侧栏需要竖排。 */
+@media (min-width: 500.01px) and (max-width: 700px) {
+    .group-assist-message-list:not(.open) > div:first-child > div.small {
+        flex-direction: column;
+        height: 120px;
+    }
+    .group-assist-message-list:not(.open) > div:first-child > div.small > div {
+        margin: 0 0 10px 0 !important;
+    }
+}
+
 @media (max-width: 500px) {
     /* 全局通用弹窗 */
     .pop-box-body {
@@ -1943,7 +1947,10 @@ textarea:focus {
     .friend-list > div:first-child > div.small > div:last-child {
         display: none;
     }
-    .friend-list > div:first-child > div.small > div:not(:last-child) {
+    .friend-list > div:first-child > div.small > span + div {
+        margin-right: 0 !important;
+    }
+    .friend-list > div:first-child > div.small > div.reload {
         margin-right: 20px !important;
     }
     .friend-list > div:first-child > div.small > div.reload,
