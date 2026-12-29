@@ -1320,7 +1320,9 @@ input {
 }
 
 .custom-face-bar .face {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(60px, 100%), 1fr));
+    gap: 4px;
+    padding: 2px;
 }
 
 .face > div {
@@ -1342,21 +1344,17 @@ input {
     width: 20px;
 }
 
-.face > span {
+.custom-face-bar .face > span {
     cursor: pointer;
-    width: 60px;
-    height: 60px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 2px;
+    min-width: 0;
+    aspect-ratio: 1;
 }
 
-.face > span > img {
-    background: var(--color-card-2);
-    max-height: 100%;
-    max-width: 100%;
-    margin: 5px;
+.custom-face-bar .face > span > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     border-radius: 7px;
 }
 

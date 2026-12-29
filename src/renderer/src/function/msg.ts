@@ -2621,6 +2621,8 @@ export function resetRimtime(resetAll = false) {
     clearMetaEventWatchdog()
     groupPreviewHydrator.reset()
     if (resetAll) {
+        useStickerStore().clearRoaming()
+        useStickerStore().setFolder()
         // Reset auth store
         const authStore = useAuthStore()
         authStore.loginInfo = reactive({})
