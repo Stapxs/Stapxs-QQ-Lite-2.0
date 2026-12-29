@@ -13,6 +13,7 @@
     <div class="friend-view">
         <div class="friend-list-container">
             <div id="message-list"
+                :inert="showGroupAssist"
                 :class="'friend-list' +
                     (uiStore.openSideBar ? ' open' : '') +
                     (showGroupAssist ? ' show' : '')">
@@ -93,6 +94,7 @@
                 </TransitionGroup>
             </div>
             <div id="group-assist-message-list"
+                :inert="!showGroupAssist"
                 :class="'friend-list group-assist-message-list' +
                     (uiStore.openSideBar ? ' open' : '') +
                     (showGroupAssist ? ' show' : '')">
@@ -260,11 +262,11 @@
      * 联系人点击事件
      * @param data 联系人对象
      */
-    function userClick(data: UserFriendElem & UserGroupElem) {
+    function userClick(data: UserFriendElem & UserGroupElem, options: { keepSideBarOpen?: boolean } = {}) {
         const id = data.user_id ? data.user_id : data.group_id
         if (!trRead.value && id != props.chat.show.id) {
-            if (uiStore.openSideBar) {
-                openLeftBar()
+            if (!options.keepSideBarOpen) {
+                uiStore.collapseSideBarForChat()
             }
             const back = {
                 // 临时会话标志
@@ -341,9 +343,7 @@
      * 系统通知点击事件
      */
     function systemNoticeClick() {
-        if (uiStore.openSideBar) {
-            openLeftBar()
-        }
+        uiStore.collapseSideBarForChat()
         const back = {
             type: 'user',
             id: -10000,
@@ -573,20 +573,14 @@
      * 显示群收纳盒
      */
     function showGroupAssistCheck() {
-        if(!showGroupAssist.value && chatStore.chatInfo.show.id == 0 && backend.type != 'capacitor' ) {
-            // 如果没有打开聊天框，打开收纳盒中的第一个群；这么做主要是为了防止动画穿帮
-            const assistGroup = document.getElementById('group-assist-message-list-body')
-            if(assistGroup && assistGroup.children.length > 0) {
-                (assistGroup.children[0] as HTMLDivElement).click()
-                setTimeout(() => {
-                    showGroupAssist.value = !showGroupAssist.value
-                }, 500)
-            } else {
-                showGroupAssist.value = !showGroupAssist.value
-            }
-        } else {
-            showGroupAssist.value = !showGroupAssist.value
+        uiStore.sideBarCollapsePending = false
+        const isNarrowLayout = window.matchMedia('(max-width: 500px)').matches
+        const firstGroup = contactStore.groupAssistList[0]
+        if (!isNarrowLayout && !showGroupAssist.value && chatStore.chatInfo.show.id == 0 &&
+            backend.type != 'capacitor' && firstGroup) {
+            userClick(firstGroup, { keepSideBarOpen: true })
         }
+        showGroupAssist.value = !showGroupAssist.value
     }
 
     function showMenuStart(
@@ -629,8 +623,17 @@
 
 <style>
     .friend-list-container {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr);
         overflow: hidden;
-        display: flex;
+    }
+
+    .friend-list-container > .friend-list {
+        grid-area: 1 / 1;
+    }
+
+    #message-list {
+        transition: width 0.3s, transform 0.3s;
     }
 
     .onmsg-enter-active,
@@ -652,9 +655,6 @@
     }
 
     @media (max-width: 700px) {
-        .friend-list-container {
-            overflow: unset;
-        }
         .menu {
             width: 140px !important;
         }
@@ -662,7 +662,7 @@
 
     @media (max-width: 500px) {
         .friend-list-container {
-            overflow: hidden;
+            width: 100%;
         }
     }
 </style>
