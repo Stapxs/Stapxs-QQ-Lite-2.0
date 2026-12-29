@@ -225,6 +225,12 @@ input {
     resize: none;
     border: 0;
 }
+/* iOS Web 上单独合成多行输入框，避免编辑时出现断笔和删除残影。 */
+html[data-ios-web] #send-more #main-input-ex {
+    transform: translateZ(0);
+    will-change: transform;
+}
+
 .chat-pan > div.more > div:nth-child(2) > div > form > input:disabled,
 .chat-pan > div.more > div:nth-child(2) > div > form > textarea:disabled {
     background: var(--color-card);

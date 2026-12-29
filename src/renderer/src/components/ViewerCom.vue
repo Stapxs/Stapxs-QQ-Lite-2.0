@@ -7,7 +7,7 @@
                 @click="closeClick"
                 @v-move-left="nextImg"
                 @v-move-right="prevImg"
-                @mousemove="mouseMoveCheck">
+                @pointermove="mouseMoveCheck">
                 <!-- 工具扩展设置 -->
                 <TransitionGroup class="viewer-bar viewer-tool-config-bar"
                     name="viewer-tool-config" tag="div"
@@ -847,7 +847,6 @@ function onMouseDown(event: MouseEvent) {
 }
 function onMouseMove(event: MouseEvent) {
     handleEvent(event)
-    mouseMoveCheck()
 
     switch (currentTool.value) {
         case 'hand':
@@ -1364,7 +1363,9 @@ function saveEditHistory() {
     if (editHistory.length > 20) editHistory.shift() // 限制历史长度
 }
 
-function mouseMoveCheck() {
+function mouseMoveCheck(event: PointerEvent) {
+    // iOS Safari 轻点时会合成 mousemove，此时显示工具栏可能吞掉后续的 click。
+    if (event.pointerType !== 'mouse') return
     clearTimeout(moveTimeout.value)
     moveTimeout.value = setTimeout(() => {
         moveTimeout.value = undefined
