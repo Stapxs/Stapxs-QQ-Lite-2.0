@@ -72,7 +72,7 @@
                         </div>
                         <div class="face">
                             <StickerThumb v-for="url in recentCustomFacesList" :key="url"
-                                v-tooltip="customFaceTooltip(url)"
+                                v-tooltip.hold="customFaceTooltip(url)"
                                 :images="stickerStore.roamingImages" :url="url"
                                 :alt="'[' + $t('动画表情') + ']'"
                                 @click="addImgFace(url)" />
@@ -92,7 +92,7 @@
                         </div>
                         <template v-else-if="stickerStore.stickerCache && stickerStore.stickerCache.length > 0">
                             <StickerThumb v-for="url in stickerStore.stickerCache.filter(url => url !== 'end')" :key="url"
-                                v-tooltip="customFaceTooltip(url)"
+                                v-tooltip.hold="customFaceTooltip(url)"
                                 :images="stickerStore.roamingImages" :url="url"
                                 :alt="'[' + $t('动画表情') + ']'"
                                 @click="addImgFace(url)" />
@@ -108,7 +108,7 @@
                         </div>
                         <div class="face">
                             <StickerThumb v-for="emoji in recentLocalFacesList" :key="emoji.path"
-                                v-tooltip="customFaceTooltip(emoji.url)"
+                                v-tooltip.hold="customFaceTooltip(emoji.url)"
                                 :images="stickerStore.localImages" :url="emoji.url"
                                 :alt="'[' + $t('动画表情') + ']'"
                                 @click="addLocalEmoji(emoji)" />
@@ -139,7 +139,7 @@
                         </div>
                         <template v-else>
                             <StickerThumb v-for="emoji in localEmojis" :key="emoji.path"
-                                v-tooltip="customFaceTooltip(emoji.url)"
+                                v-tooltip.hold="customFaceTooltip(emoji.url)"
                                 :images="stickerStore.localImages" :url="emoji.url"
                                 :alt="'[' + $t('动画表情') + ']'"
                                 @click="addLocalEmoji(emoji)" />

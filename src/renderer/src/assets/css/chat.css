@@ -1351,6 +1351,8 @@ input {
 }
 
 .custom-face-bar .face > span > img {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
     display: block;
     width: 100%;
     height: 100%;
