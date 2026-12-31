@@ -6,7 +6,9 @@
 -->
 
 <template>
-    <div class="ss-card face-pan">
+    <div class="ss-card face-pan"
+        @pointerdown="pressFace" @pointermove="moveFace"
+        @pointerup="releaseFace" @pointercancel="releaseFace" @pointerleave="releaseFace">
         <BcTab>
             <div icon="fa-solid fa-face-laugh-squint">
                 <div class="system-face-bar">
@@ -156,7 +158,7 @@ import {
     MsgItemElem,
     SQCodeElem,
 } from '@renderer/function/elements/information'
-import { computed, ComputedRef, Ref, ShallowRef, shallowRef } from 'vue'
+import { computed, ComputedRef, Ref, ShallowRef, shallowRef, watch } from 'vue'
 import { Connector } from '@renderer/function/connect'
 import { backend } from '@renderer/runtime/backend'
 import Option from '@renderer/function/option'
@@ -204,6 +206,39 @@ const emit = defineEmits<{
     addSpecialMsg: [data: SQCodeElem],
     sendMsg: [echo?: string]
 }>()
+
+// 触屏的 :active 可能直到松手才生效。按下时直接标记格子，不阻止面板滚动。
+let pressedFace: { cell: HTMLElement, id: number, x: number, y: number } | undefined
+
+function pressFace(event: PointerEvent) {
+    if (event.pointerType !== 'touch' || !event.isPrimary) return
+    clearFacePress()
+    const cell = (event.target as Element).closest<HTMLElement>('.face > span, .face > div')
+    if (!cell) return
+    pressedFace = { cell, id: event.pointerId, x: event.clientX, y: event.clientY }
+    cell.setAttribute('data-pressed', '')
+}
+
+function moveFace(event: PointerEvent) {
+    if (!pressedFace || pressedFace.id !== event.pointerId) return
+    if (Math.abs(event.clientX - pressedFace.x) > 10 || Math.abs(event.clientY - pressedFace.y) > 10) {
+        clearFacePress()
+    }
+}
+
+function releaseFace(event: PointerEvent) {
+    if (pressedFace?.id === event.pointerId) clearFacePress()
+}
+
+function clearFacePress() {
+    pressedFace?.cell.removeAttribute('data-pressed')
+    pressedFace = undefined
+}
+
+const props = defineProps<{ active: boolean }>()
+watch(() => props.active, active => {
+    if (!active) clearFacePress()
+})
 
 // 加载漫游表情
 if (

@@ -161,7 +161,7 @@
                 <div>
                     <!-- 表情面板 -->
                     <Transition name="pan">
-                        <FacePan v-show="details[1].open"
+                        <FacePan v-show="details[1].open" :active="details[1].open"
                             @add-special-msg="addSpecialMsg" @send-msg="sendMsg" />
                     </Transition>
                     <!-- 精华消息 -->

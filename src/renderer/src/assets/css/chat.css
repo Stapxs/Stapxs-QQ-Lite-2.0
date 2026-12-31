@@ -1319,6 +1319,23 @@ input {
     grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
+.face-pan .face {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.face-pan .face > [data-pressed] {
+    position: relative;
+}
+
+.face-pan .face > [data-pressed]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgba(128, 128, 128, 0.25);
+    pointer-events: none;
+}
+
 .custom-face-bar .face {
     grid-template-columns: repeat(auto-fill, minmax(min(60px, 100%), 1fr));
     gap: 4px;
@@ -1345,6 +1362,7 @@ input {
 }
 
 .custom-face-bar .face > span {
+    border-radius: 7px;
     cursor: pointer;
     min-width: 0;
     aspect-ratio: 1;
