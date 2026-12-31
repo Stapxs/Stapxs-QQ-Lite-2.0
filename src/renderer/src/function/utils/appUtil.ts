@@ -867,6 +867,7 @@ import { ActionType, LocalNotificationSchema } from '@capacitor/local-notificati
 import { backend } from '@renderer/runtime/backend'
 import { NoticeBodyV3 } from '../elements/system'
 import { wheelMask } from '../input'
+import { vLongHover } from './longHover'
 import { addTooltip, TooltipController } from '../tooltip'
 import { VueCompData } from '../elements/vueComp'
 // import windowsCss from '@renderer/assets/css/append/mobile/append_windows.css?raw'
@@ -2344,47 +2345,6 @@ function createVMove<T extends HTMLElement>(): Directive<T, VMoveOptions<T>> {
     }
 }
 
-function createVLongHover(): Directive<HTMLElement, undefined> {
-    const {
-        handle: userHoverHandle,
-        handleEnd: userHoverEnd,
-    } = useStayEvent((event: MouseEvent) => {
-        return { x: event.clientX, y: event.clientY, }
-    }, {
-        onFit: (eventData, ctx: HTMLElement) => {
-            ctx.dispatchEvent(new CustomEvent('v-long-hover', { detail: eventData }))
-        },
-        onLeave: (ctx: HTMLElement) => {
-            ctx.dispatchEvent(new CustomEvent('v-long-hover-end'))
-        }
-    }, 495
-    )
-    return {
-        mounted(el: HTMLElement) {
-            const controller = new AbortController()
-            const options = { signal: controller.signal }
-
-            el.addEventListener('mouseenter', (event) => {
-                userHoverHandle(event, el)
-            }, options)
-            el.addEventListener('mousemove', (event) => {
-                userHoverHandle(event, el)
-            }, options)
-            el.addEventListener('mouseleave', (event) => {
-                userHoverEnd(event)
-            }, options)
-                ; (el as any)._vLongHoverController = controller
-        },
-        unmounted(el: HTMLElement) {
-            const controller = (el as any)._vLongHoverController
-            if (!controller) return
-
-            controller.abort()
-            delete (el as any)._vLongHoverController
-        }
-    }
-}
-
 /**
  * 监听元素左滑动/右滑动事件
  * 当元素被左滑动时，触发 'v-move-left' 事件
@@ -2413,7 +2373,7 @@ export const vMove = createVMove<any>()
  * onV-long-hover-end="() => 长悬停结束事件()"
  * />
  */
-export const vLongHover = createVLongHover()
+export { vLongHover }
 
 type VTooltipBinding<T extends Component> =
     | T
@@ -2450,11 +2410,11 @@ function resolveBinding<T extends Component>(binding: VTooltipBinding<T>, eventD
  * }" />
  */
 export const vTooltip = {
-    mounted<T extends Component>(el: HTMLElement, binding: DirectiveBinding<VTooltipBinding<T>> & { modifiers: { debug?: boolean } }) {
+    mounted<T extends Component>(el: HTMLElement, binding: DirectiveBinding<VTooltipBinding<T>> & { modifiers: { debug?: boolean, hold?: boolean } }) {
         const controller = new AbortController()
         const options = { signal: controller.signal }
-            ; (vLongHover as any).mounted(el)
-            ; (el as any)._vTooltipController = controller
+        vLongHover.mounted(el, binding)
+        ; (el as any)._vTooltipController = controller
 
         let tooltip: TooltipController | undefined
 
@@ -2473,7 +2433,7 @@ export const vTooltip = {
     },
 
     unmounted(el: HTMLElement) {
-        (vLongHover as any).unmounted(el)
+        vLongHover.unmounted(el)
         const controller = (el as any)._vTooltipController
         if (!controller) return
 

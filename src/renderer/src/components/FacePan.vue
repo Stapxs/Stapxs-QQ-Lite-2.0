@@ -6,7 +6,9 @@
 -->
 
 <template>
-    <div class="ss-card face-pan">
+    <div class="ss-card face-pan"
+        @pointerdown="pressFace" @pointermove="moveFace"
+        @pointerup="releaseFace" @pointercancel="releaseFace" @pointerleave="releaseFace">
         <BcTab>
             <div icon="fa-solid fa-face-laugh-squint">
                 <div class="system-face-bar">
@@ -71,16 +73,11 @@
                             <span>{{ $t('最近使用') }}</span>
                         </div>
                         <div class="face">
-                            <span
-                                v-for="(url, num) in recentCustomFacesList"
-                                :key="num"
-                                v-tooltip="customFaceTooltip(url)">
-                                <img
-                                    loading="lazy"
-                                    :src="url"
-                                    :alt="'[' + $t('动画表情') + ']'"
-                                    @click="addImgFace(url)">
-                            </span>
+                            <StickerThumb v-for="url in recentCustomFacesList" :key="url"
+                                v-tooltip.hold="customFaceTooltip(url)"
+                                :images="stickerStore.roamingImages" :url="url"
+                                :alt="'[' + $t('动画表情') + ']'"
+                                @click="addImgFace(url)" />
                         </div>
                     </template>
                     <div class="title">
@@ -96,15 +93,11 @@
                             <span>{{ $t('一无所有') }}</span>
                         </div>
                         <template v-else-if="stickerStore.stickerCache && stickerStore.stickerCache.length > 0">
-                            <span v-for="(url, index) in stickerStore.stickerCache" :key="'stickers-' + index">
-                                <img
-                                    v-show="url != 'end'"
-                                    v-tooltip="customFaceTooltip(url)"
-                                    loading="lazy"
-                                    :src="url"
-                                    :alt="'[' + $t('动画表情') + ']'"
-                                    @click="addImgFace(url)">
-                            </span>
+                            <StickerThumb v-for="url in stickerStore.stickerCache.filter(url => url !== 'end')" :key="url"
+                                v-tooltip.hold="customFaceTooltip(url)"
+                                :images="stickerStore.roamingImages" :url="url"
+                                :alt="'[' + $t('动画表情') + ']'"
+                                @click="addImgFace(url)" />
                         </template>
                     </div>
                 </div>
@@ -116,14 +109,11 @@
                             <span>{{ $t('最近使用') }}</span>
                         </div>
                         <div class="face">
-                            <span v-for="(emoji, index) in recentLocalFacesList" :key="index">
-                                <img
-                                    v-tooltip="customFaceTooltip(emoji.url)"
-                                    loading="lazy"
-                                    :src="emoji.url"
-                                    :alt="'[' + $t('动画表情') + ']'"
-                                    @click="addLocalEmoji(emoji)">
-                            </span>
+                            <StickerThumb v-for="emoji in recentLocalFacesList" :key="emoji.path"
+                                v-tooltip.hold="customFaceTooltip(emoji.url)"
+                                :images="stickerStore.localImages" :url="emoji.url"
+                                :alt="'[' + $t('动画表情') + ']'"
+                                @click="addLocalEmoji(emoji)" />
                         </div>
                     </template>
                     <div class="title">
@@ -149,15 +139,12 @@
                             <font-awesome-icon :icon="['fas', 'face-dizzy']" />
                             <span>{{ $t('暂无图片') }}</span>
                         </div>
-                        <template v-else-if="settingsStore.sysConfig.local_emoji_folder && localEmojis.length > 0">
-                            <span v-for="(emoji, index) in localEmojis" :key="index">
-                                <img
-                                    v-tooltip="customFaceTooltip(emoji.url)"
-                                    loading="lazy"
-                                    :src="emoji.url"
-                                    :alt="'[' + $t('动画表情') + ']'"
-                                    @click="addLocalEmoji(emoji)">
-                            </span>
+                        <template v-else>
+                            <StickerThumb v-for="emoji in localEmojis" :key="emoji.path"
+                                v-tooltip.hold="customFaceTooltip(emoji.url)"
+                                :images="stickerStore.localImages" :url="emoji.url"
+                                :alt="'[' + $t('动画表情') + ']'"
+                                @click="addLocalEmoji(emoji)" />
                         </template>
                     </div>
                 </div>
@@ -171,7 +158,7 @@ import {
     MsgItemElem,
     SQCodeElem,
 } from '@renderer/function/elements/information'
-import { computed, ComputedRef, Ref, ShallowRef, shallowRef } from 'vue'
+import { computed, ComputedRef, Ref, ShallowRef, shallowRef, watch } from 'vue'
 import { Connector } from '@renderer/function/connect'
 import { backend } from '@renderer/runtime/backend'
 import Option from '@renderer/function/option'
@@ -183,7 +170,8 @@ import { VueCompData } from '@renderer/function/elements/vueComp'
 import CustomFaceTooltip from './tooltip/CustomFaceTooltip.vue'
 import { useLocalStorage, vTooltip } from '@renderer/function/utils/appUtil'
 import app from '@renderer/main'
-import { useStickerStore } from '@renderer/state/sticker'
+import StickerThumb from './StickerThumb.vue'
+import { useStickerStore, type LocalEmoji } from '@renderer/state/sticker'
 import { useSettingsStore } from '@renderer/state/settings'
 import { useAuthStore } from '@renderer/state/auth'
 
@@ -204,11 +192,6 @@ const recentLocalFacesList = computed(()=>{
     return list
 })
 
-interface LocalEmoji {
-    name: string
-    path: string
-    url: string
-}
 
 const popInfo = new PopInfo()
 const stickerStore = useStickerStore()
@@ -216,12 +199,46 @@ const settingsStore = useSettingsStore()
 const authStore = useAuthStore()
 
 const stickerPage = shallowRef(1)
-const localEmojis = shallowRef<LocalEmoji[]>([])
+const emojiFolder = computed(() => settingsStore.sysConfig.local_emoji_folder)
+const localEmojis = computed(() => stickerStore.localEmojis)
 
 const emit = defineEmits<{
     addSpecialMsg: [data: SQCodeElem],
     sendMsg: [echo?: string]
 }>()
+
+// 触屏的 :active 可能直到松手才生效。按下时直接标记格子，不阻止面板滚动。
+let pressedFace: { cell: HTMLElement, id: number, x: number, y: number } | undefined
+
+function pressFace(event: PointerEvent) {
+    if (event.pointerType !== 'touch' || !event.isPrimary) return
+    clearFacePress()
+    const cell = (event.target as Element).closest<HTMLElement>('.face > span, .face > div')
+    if (!cell) return
+    pressedFace = { cell, id: event.pointerId, x: event.clientX, y: event.clientY }
+    cell.setAttribute('data-pressed', '')
+}
+
+function moveFace(event: PointerEvent) {
+    if (!pressedFace || pressedFace.id !== event.pointerId) return
+    if (Math.abs(event.clientX - pressedFace.x) > 10 || Math.abs(event.clientY - pressedFace.y) > 10) {
+        clearFacePress()
+    }
+}
+
+function releaseFace(event: PointerEvent) {
+    if (pressedFace?.id === event.pointerId) clearFacePress()
+}
+
+function clearFacePress() {
+    pressedFace?.cell.removeAttribute('data-pressed')
+    pressedFace = undefined
+}
+
+const props = defineProps<{ active: boolean }>()
+watch(() => props.active, active => {
+    if (!active) clearFacePress()
+})
 
 // 加载漫游表情
 if (
@@ -231,7 +248,7 @@ if (
     reloadRoamingStamp()
 }
 // 加载本地表情
-if (backend.isDesktop() && settingsStore.sysConfig.local_emoji_folder) {
+if (backend.isDesktop() && emojiFolder.value && emojiFolder.value !== stickerStore.folder) {
     reloadLocalEmojis()
 }
 
@@ -251,6 +268,7 @@ function addBaseFace(id: number) {
 
 //#region == 漫游表情相关函数 ===========
 function reloadRoamingStamp() {
+    stickerStore.clearRoaming()
     stickerStore.stickerCache = undefined
     if (authStore.jsonMap.roaming_stamp.pagerType == 'full') {
         // 全量分页，返回所有内容
@@ -320,6 +338,7 @@ async function selectLocalEmojiFolder() {
         if (folderPath) {
             // 保存文件夹路径
             Option.save('local_emoji_folder', folderPath)
+            stickerStore.setFolder()
             popInfo.add(PopType.INFO, $t('已设置本地表情文件夹'))
             // 重新加载本地表情
             reloadLocalEmojis()
@@ -333,42 +352,19 @@ async function selectLocalEmojiFolder() {
  * 重新加载本地表情
  */
 async function reloadLocalEmojis() {
+    const folder = emojiFolder.value
+    if (!folder) return
+    const current = stickerStore.localImages
     try {
-        const folderPath = settingsStore.sysConfig.local_emoji_folder
-        if (!folderPath) {
-            localEmojis.value = []
-            return
-        }
-
-        // 调用后端读取文件夹中的图片
-        const images = await backend.call(
-            undefined,
-            'sys:getLocalEmojis',
-            true,
-            folderPath
-        )
-
-        if (images && Array.isArray(images)) {
-            // 对于 Tauri，需要使用 convertFileSrc 转换文件路径
-            if (backend.type === 'tauri') {
-                const { convertFileSrc } = await import('@tauri-apps/api/core')
-                localEmojis.value = images.map((img: any) => ({
-                    name: img.name,
-                    path: img.path,
-                    url: convertFileSrc(img.path),
-                }))
-            } else {
-                localEmojis.value = images.map((img: any) => ({
-                    name: img.name,
-                    path: img.path,
-                    url: img.url,
-                }))
-            }
-        } else {
-            localEmojis.value = []
-        }
-    } catch (error) {
-        localEmojis.value = []
+        const images = await backend.call(undefined, 'sys:getLocalEmojis', true, folder)
+        if (!Array.isArray(images)) return
+        const convert = backend.type === 'tauri' ? (await import('@tauri-apps/api/core')).convertFileSrc : null
+        if (folder !== emojiFolder.value || current !== stickerStore.localImages) return
+        stickerStore.setFolder(folder, convert
+            ? images.map(img => ({ ...img, url: convert(img.path) }))
+            : images)
+    } catch {
+        popInfo.add(PopType.ERR, app.config.globalProperties.$t('加载失败'))
     }
 }
 
